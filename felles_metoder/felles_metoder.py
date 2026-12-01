@@ -28,8 +28,8 @@ def set_secrets_as_envs():
 def oracle_secrets():
     set_secrets_as_envs()
     return dict(
-    user=getenv("DB_ORCL_USER"),
-    password=getenv("DB_ORCL_PASS"),
+    user=getenv("DB_USER"),
+    password=getenv("DB_PASSWORD"),
     host = getenv("DBT_ORCL_HOST"),
     service = getenv("DBT_ORCL_SERVICE"),
     ghcr_token = getenv("ghcr_token"),
@@ -67,4 +67,5 @@ def parse_task_image(name: str) -> str:
             return matches[0].strip()
         else:
             rel_path = dockerfile.relative_to(project_root)
-            raise RuntimeError(f"Could not find a unique image reference in Dockerfile {rel_path}")
+            raise RuntimeError(f"Could not find a unique image reference in Dockerfile {rel_path}"
+                               )
