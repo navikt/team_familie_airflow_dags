@@ -16,7 +16,7 @@ from kubernetes import client as k8s
             "pod_override": k8s.V1Pod(
                 metadata=k8s.V1ObjectMeta(
                     annotations={
-                        "allowlist": "34.141.231.182"
+                        "allowlist": "34.141.231.182, dmv11-scan.adeo.no:1521"
                     }
                 ),
                 spec=k8s.V1PodSpec(
