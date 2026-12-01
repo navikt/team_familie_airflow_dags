@@ -28,8 +28,8 @@ def set_secrets_as_envs():
 def oracle_secrets():
     set_secrets_as_envs()
     return dict(
-    user=getenv("DBT_ORCL_USER"),
-    password=getenv("DBT_ORCL_PASS"),
+    user=getenv("DB_ORCL_USER"),
+    password=getenv("DB_ORCL_PASS"),
     host = getenv("DBT_ORCL_HOST"),
     service = getenv("DBT_ORCL_SERVICE"),
     ghcr_token = getenv("ghcr_token"),
