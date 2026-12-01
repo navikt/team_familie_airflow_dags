@@ -35,6 +35,7 @@ def snowflake_to_oracle_customer():
 
         import oracledb
         import snowflake.connector
+
         from felles_metoder.felles_metoder import oracle_secrets
 
         # --------------------------------------------------
@@ -42,6 +43,10 @@ def snowflake_to_oracle_customer():
         # --------------------------------------------------
 
         sf_config = Variable.get("conn_snowflake_wif", deserialize_json=True,)
+
+        # --------------------------------------------------
+        # 2. Fetch 100 rows from Snowflake
+        # --------------------------------------------------
 
         query = """
             SELECT
@@ -57,10 +62,6 @@ def snowflake_to_oracle_customer():
             LIMIT 100
         """
 
-        # --------------------------------------------------
-        # 2. Fetch data from Snowflake
-        # --------------------------------------------------
-
         with snowflake.connector.connect(
             account=sf_config["account"],
             user=sf_config["user"],
@@ -71,21 +72,33 @@ def snowflake_to_oracle_customer():
         ) as sf_connection:
 
             with sf_connection.cursor() as sf_cursor:
+
                 sf_cursor.execute(query, timeout=30)
                 rows = sf_cursor.fetchall()
-                print( f"Fetched {len(rows)} rows from Snowflake" )
+
+                print(f"Fetched {len(rows)} rows from Snowflake")
 
         if not rows:
             print("No rows found in Snowflake")
             return
 
         # --------------------------------------------------
-        # 3. Oracle connection using existing secrets
+        # 3. Oracle secrets and connection
         # --------------------------------------------------
 
         secrets = oracle_secrets()
 
-        dsn_tns = oracledb.makedsn(secrets["host"], 1521, service_name=secrets["service"],)
+        dsn_tns = oracledb.makedsn(
+            secrets["host"],
+            1521,
+            service_name=secrets["service"],
+        )
+
+        oracle_user = secrets["user"] + "[dvh_fam_hm]"
+
+        print("Oracle user:", repr(oracle_user))
+        print("Oracle host:", secrets["host"])
+        print("Oracle service:", secrets["service"])
 
         send_context_sql = """
             begin
@@ -94,58 +107,81 @@ def snowflake_to_oracle_customer():
                 );
 
                 dbms_application_info.set_module(
-                    module_name => 'Kjører Team-familie Airflow applikasjon',
-                    action_name => 'Test: Overfører Snowflake CUSTOMER til Oracle'
+                    module_name =>
+                        'Kjører Team-familie Airflow applikasjon',
+                    action_name =>
+                        'Overfører Snowflake CUSTOMER til Oracle'
                 );
             end;
         """
 
-        with oracledb.connect(user=secrets["user"] + "[dvh_fam_hm]",
-            password=secrets["password"],
-            dsn=dsn_tns,
-        ) as conn:
+        with oracledb.connect(user=oracle_user, password=secrets["password"], dsn=dsn_tns) as connection:
 
-            with conn.cursor() as cursor:
+            try:
 
-                # Set Oracle application context
-                cursor.execute(send_context_sql)
+                with connection.cursor() as cursor:
+
+                    # --------------------------------------------------
+                    # 4. Test Oracle connection
+                    # --------------------------------------------------
+
+                    cursor.execute("SELECT 1 FROM DUAL")
+
+                    print("Oracle connection successful:", cursor.fetchone())
+
+                    # --------------------------------------------------
+                    # 5. Set Oracle application context
+                    # --------------------------------------------------
+
+                    cursor.execute(send_context_sql)
+
+                    # --------------------------------------------------
+                    # 6. Insert data into Oracle
+                    # --------------------------------------------------
+
+                    insert_sql = """
+                        INSERT INTO SF_CUSTOMER_SAMPLE (
+                            C_CUSTKEY,
+                            C_NAME,
+                            C_ADDRESS,
+                            C_NATIONKEY,
+                            C_PHONE,
+                            C_ACCTBAL,
+                            C_MKTSEGMENT,
+                            C_COMMENT
+                        )
+                        VALUES (
+                            :1,
+                            :2,
+                            :3,
+                            :4,
+                            :5,
+                            :6,
+                            :7,
+                            :8
+                        )
+                    """
+
+                    cursor.executemany(insert_sql, rows)
+
+                    inserted_rows = cursor.rowcount
+
+                    print(f"Inserted {inserted_rows} rows into Oracle")
 
                 # --------------------------------------------------
-                # 4. Insert data into Oracle
+                # 7. Commit transaction
                 # --------------------------------------------------
 
-                insert_sql = """
-                    INSERT INTO SF_CUSTOMER_SAMPLE (
-                        C_CUSTKEY,
-                        C_NAME,
-                        C_ADDRESS,
-                        C_NATIONKEY,
-                        C_PHONE,
-                        C_ACCTBAL,
-                        C_MKTSEGMENT,
-                        C_COMMENT
-                    )
-                    VALUES (
-                        :1,
-                        :2,
-                        :3,
-                        :4,
-                        :5,
-                        :6,
-                        :7,
-                        :8
-                    )
-                """
+                connection.commit()
 
-                cursor.executemany(insert_sql, rows,)
-                print( f"Inserted {cursor.rowcount} rows into Oracle")
+                print("Oracle transaction committed successfully")
 
-            # Commit the transaction
-            conn.commit()
+            except Exception:
+                connection.rollback()
+                print("Oracle transaction rolled back")
 
-            print("Oracle transaction committed successfully")
+                raise
 
     transfer_customer_data()
-
 
 snowflake_to_oracle_customer()
