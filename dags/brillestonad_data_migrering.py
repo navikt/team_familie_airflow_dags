@@ -70,6 +70,6 @@ with DAG(
         )
     slutt_alert = notification_end()
 
-start_alert >> bs_data_kopiering >> slutt_alert
+bs_data_kopiering
 
 
