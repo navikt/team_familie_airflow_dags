@@ -44,20 +44,20 @@ with DAG(
     catchup = False # makes only the latest non-triggered dag runs by airflow (avoid having all dags between start_date and current date running
 ) as dag:
 
-    @task(
-        executor_config={
-            "pod_override": client.V1Pod(
-                metadata=client.V1ObjectMeta(annotations={"allowlist": ",".join(slack_allowlist)})
-            )
-        }
-    )
-    def notification_start():
+    # @task(
+    #     executor_config={
+    #         "pod_override": client.V1Pod(
+    #             metadata=client.V1ObjectMeta(annotations={"allowlist": ",".join(slack_allowlist)})
+    #         )
+    #     }
+    # )
+    # def notification_start():
         
-        slack_info(
-            message = f"Starter månedlig prosessering av særbidrag for {periode}. Periode={periode}, Gyldig flagg={gyldig_flagg} :rocket:"
-        )
+    #     slack_info(
+    #         message = f"Starter månedlig prosessering av særbidrag for {periode}. Periode={periode}, Gyldig flagg={gyldig_flagg} :rocket:"
+    #     )
 
-    start_alert = notification_start()
+    # start_alert = notification_start()
 
     
 
@@ -72,18 +72,18 @@ with DAG(
         db_schema=v_schema
     )
 
-    @task(
-        executor_config={
-            "pod_override": client.V1Pod(
-                metadata=client.V1ObjectMeta(annotations={"allowlist": ",".join(slack_allowlist)})
-            )
-        }
-    )
-    def notification_end():
-        slack_info(
-            message = "Data er ferdig lastet! :tada: :tada:"
-        )
+    # @task(
+    #     executor_config={
+    #         "pod_override": client.V1Pod(
+    #             metadata=client.V1ObjectMeta(annotations={"allowlist": ",".join(slack_allowlist)})
+    #         )
+    #     }
+    # )
+    # def notification_end():
+    #     slack_info(
+    #         message = "Data er ferdig lastet! :tada: :tada:"
+    #     )
 
-    slutt_alert = notification_end()
+    # slutt_alert = notification_end()
    
-start_alert >> saerbidrag_mnd >> slutt_alert
+saerbidrag_mnd 

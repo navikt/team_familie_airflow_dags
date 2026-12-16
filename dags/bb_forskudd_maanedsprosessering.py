@@ -49,20 +49,20 @@ with DAG(
     catchup = False # makes only the latest non-triggered dag runs by airflow (avoid having all dags between start_date and current date running
 ) as dag:
 
-    @task(
-        executor_config={
-            "pod_override": client.V1Pod(
-                metadata=client.V1ObjectMeta(annotations={"allowlist": ",".join(slack_allowlist)})
-            )
-        }
-    )
-    def notification_start():
-        periode_status = f"perioden {periode_fom}" if periode_fom == periode_tom else f"periodene {periode_fom} til og med {periode_tom}" # Ønsker å gjøre meldingen mer lesbar ved én periode
-        slack_info(
-            message = f"Starter månedlig prosessering av forskudd for {periode_status}. Max vedtaksdato={max_vedtaksdato}, Gyldig flagg={gyldig_flagg} :rocket:"
-        )
+    # @task(
+    #     executor_config={
+    #         "pod_override": client.V1Pod(
+    #             metadata=client.V1ObjectMeta(annotations={"allowlist": ",".join(slack_allowlist)})
+    #         )
+    #     }
+    # )
+    # def notification_start():
+    #     periode_status = f"perioden {periode_fom}" if periode_fom == periode_tom else f"periodene {periode_fom} til og med {periode_tom}" # Ønsker å gjøre meldingen mer lesbar ved én periode
+    #     slack_info(
+    #         message = f"Starter månedlig prosessering av forskudd for {periode_status}. Max vedtaksdato={max_vedtaksdato}, Gyldig flagg={gyldig_flagg} :rocket:"
+    #     )
 
-    start_alert = notification_start()
+    # start_alert = notification_start()
 
     dbt_run_stonad_arena = create_dbt_operator(
         dag=dag,
@@ -75,18 +75,18 @@ with DAG(
         db_schema=v_schema
     )
 
-    @task(
-        executor_config={
-            "pod_override": client.V1Pod(
-                metadata=client.V1ObjectMeta(annotations={"allowlist": ",".join(slack_allowlist)})
-            )
-        }
-    )
-    def notification_end():
-        slack_info(
-            message = "Data er ferdig lastet! :tada: :tada:"
-        )
+    # @task(
+    #     executor_config={
+    #         "pod_override": client.V1Pod(
+    #             metadata=client.V1ObjectMeta(annotations={"allowlist": ",".join(slack_allowlist)})
+    #         )
+    #     }
+    # )
+    # def notification_end():
+    #     slack_info(
+    #         message = "Data er ferdig lastet! :tada: :tada:"
+    #     )
 
     slutt_alert = notification_end()
    
-start_alert >> dbt_run_stonad_arena >> slutt_alert
+dbt_run_stonad_arena 

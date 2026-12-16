@@ -33,19 +33,19 @@ with DAG(
     catchup = False # makes only the latest non-triggered dag runs by airflow (avoid having all dags between start_date and current date running
 ) as dag:
 
-    @task(
-        executor_config={
-            "pod_override": client.V1Pod(
-                metadata=client.V1ObjectMeta(annotations={"allowlist": ",".join(slack_allowlist)})
-            )
-        }
-    )
-    def notification_start():
-        slack_info(
-            message = "Familie felles skedulering! :rocket:"
-        )
+    # @task(
+    #     executor_config={
+    #         "pod_override": client.V1Pod(
+    #             metadata=client.V1ObjectMeta(annotations={"allowlist": ",".join(slack_allowlist)})
+    #         )
+    #     }
+    # )
+    # def notification_start():
+    #     slack_info(
+    #         message = "Familie felles skedulering! :rocket:"
+    #     )
 
-    start_alert = notification_start()
+    # start_alert = notification_start()
 
     fam_skedulering = python_operator(
         dag=dag,
@@ -61,17 +61,17 @@ with DAG(
         slack_channel=Variable.get("slack_error_channel")
     )
 
-    @task(
-        executor_config={
-            "pod_override": client.V1Pod(
-                metadata=client.V1ObjectMeta(annotations={"allowlist": ",".join(slack_allowlist)})
-            )
-        }
-    )
-    def notification_end():
-        slack_info(
-            message = "Familie felles skedulering er nå ferdig kjørt! :tada: :tada:"
-        )
-    slutt_alert = notification_end()
+    # @task(
+    #     executor_config={
+    #         "pod_override": client.V1Pod(
+    #             metadata=client.V1ObjectMeta(annotations={"allowlist": ",".join(slack_allowlist)})
+    #         )
+    #     }
+    # )
+    # def notification_end():
+    #     slack_info(
+    #         message = "Familie felles skedulering er nå ferdig kjørt! :tada: :tada:"
+    #     )
+    # slutt_alert = notification_end()
 
-start_alert >> fam_skedulering >> slutt_alert
+fam_skedulering

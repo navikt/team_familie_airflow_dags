@@ -21,19 +21,19 @@ with DAG(
     max_active_runs=1, 
 ) as dag:
 
-    @task(
-        executor_config={
-            "pod_override": client.V1Pod(
-                metadata=client.V1ObjectMeta(annotations={"allowlist":  ",".join(slack_allowlist)})
-            )
-        }
-    )
-    def notification_start():
-        slack_info(
-            message = 'Genererer dbt-docs for alle dbt prosjektene våre! :rocket:'
-        )
+    # @task(
+    #     executor_config={
+    #         "pod_override": client.V1Pod(
+    #             metadata=client.V1ObjectMeta(annotations={"allowlist":  ",".join(slack_allowlist)})
+    #         )
+    #     }
+    # )
+    # def notification_start():
+    #     slack_info(
+    #         message = 'Genererer dbt-docs for alle dbt prosjektene våre! :rocket:'
+    #     )
 
-    start_alert = notification_start()
+    # start_alert = notification_start()
 
     repos = [
         # navn,       skjema,          repo,                   path_til_dbt_run_i_repo
@@ -62,17 +62,17 @@ with DAG(
         )
         tasks.append(t)
 
-    @task(
-        executor_config={
-            "pod_override": client.V1Pod(
-                metadata=client.V1ObjectMeta(annotations={"allowlist": ",".join(slack_allowlist)})
-            )
-        }
-    )
-    def notification_end():
-        slack_info(
-            message = f'Generering av dbt-docs for projektene våre er vellykket! :tada: :tada:'
-        )
-    slutt_alert = notification_end()
+    # @task(
+    #     executor_config={
+    #         "pod_override": client.V1Pod(
+    #             metadata=client.V1ObjectMeta(annotations={"allowlist": ",".join(slack_allowlist)})
+    #         )
+    #     }
+    # )
+    # def notification_end():
+    #     slack_info(
+    #         message = f'Generering av dbt-docs for projektene våre er vellykket! :tada: :tada:'
+    #     )
+    # slutt_alert = notification_end()
 
-    start_alert >> tasks >> slutt_alert
+    tasks

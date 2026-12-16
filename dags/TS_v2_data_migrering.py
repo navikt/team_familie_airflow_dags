@@ -38,19 +38,19 @@ with DAG(
   catchup = True
 ) as dag:
 
-    @task(
-        executor_config={
-            "pod_override": client.V1Pod(
-                metadata=client.V1ObjectMeta(annotations={"allowlist":  ",".join(slack_allowlist)})
-            )
-        }
-    )
-    def notification_start():
-        slack_info(
-            message = f'Kopiering av tilleggsstønader v2 data fra BigQuery til Oracle i {miljo} database starter nå! :rocket:'
-        )
+    # @task(
+    #     executor_config={
+    #         "pod_override": client.V1Pod(
+    #             metadata=client.V1ObjectMeta(annotations={"allowlist":  ",".join(slack_allowlist)})
+    #         )
+    #     }
+    # )
+    # def notification_start():
+    #     slack_info(
+    #         message = f'Kopiering av tilleggsstønader v2 data fra BigQuery til Oracle i {miljo} database starter nå! :rocket:'
+    #     )
 
-    start_alert = notification_start()
+    # start_alert = notification_start()
     
     # v2
     ts_data_kopiering_v2 = notebook_operator(
@@ -69,18 +69,18 @@ with DAG(
     log_output=False
     )
 
-    @task(
-        executor_config={
-            "pod_override": client.V1Pod(
-                metadata=client.V1ObjectMeta(annotations={"allowlist": ",".join(slack_allowlist)})
-            )
-        }
-    )
-    def notification_end():
-        slack_info(
-            message = f'Kopiering av tilleggsstønader v2 data fra BigQuery til Oracle i {miljo} database er vellykket! :tada: :tada:'
-        )
-    slutt_alert = notification_end()
+    # @task(
+    #     executor_config={
+    #         "pod_override": client.V1Pod(
+    #             metadata=client.V1ObjectMeta(annotations={"allowlist": ",".join(slack_allowlist)})
+    #         )
+    #     }
+    # )
+    # def notification_end():
+    #     slack_info(
+    #         message = f'Kopiering av tilleggsstønader v2 data fra BigQuery til Oracle i {miljo} database er vellykket! :tada: :tada:'
+    #     )
+    # slutt_alert = notification_end()
 
 
     ts_utpakking_dbt = create_dbt_operator(
