@@ -87,6 +87,6 @@ with DAG(
     #         message = "Data er ferdig lastet! :tada: :tada:"
     #     )
 
-    slutt_alert = notification_end()
+    #slutt_alert = notification_end()
    
 dbt_run_stonad_arena 
